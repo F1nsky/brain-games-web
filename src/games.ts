@@ -1,4 +1,4 @@
-export type GameId = 'even' | 'calc' | 'gcd' | 'progression' | 'prime' | 'pattern';
+export type GameId = 'even' | 'calc' | 'gcd' | 'progression' | 'prime' | 'pattern' | 'equation' | 'binary';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface Challenge {
@@ -14,6 +14,8 @@ export const gameMeta: Record<GameId, { name: string; short: string; symbol: str
   progression: { name: 'Missing Link', short: 'Complete the number progression.', symbol: '…', color: 'yellow' },
   prime: { name: 'Prime Time', short: 'Separate the primes from the crowd.', symbol: 'P', color: 'green' },
   pattern: { name: 'Pattern Lab', short: 'Decode sequences that change their rules.', symbol: '⌁', color: 'pink' },
+  equation: { name: 'Find X', short: 'Reverse the equation and reveal the unknown.', symbol: 'x', color: 'mint' },
+  binary: { name: 'Binary Rush', short: 'Switch fluently between two number worlds.', symbol: '01', color: 'apricot' },
 };
 
 const ranges: Record<Difficulty, [number, number]> = { easy: [2, 20], medium: [10, 60], hard: [30, 150] };
@@ -58,6 +60,22 @@ export const createChallenge = (game: GameId, difficulty: Difficulty, random = M
   if (game === 'prime') {
     const value = number();
     return { prompt: String(value), answer: isPrime(value) ? 'yes' : 'no', context: 'Is this a prime number? Answer yes or no.' };
+  }
+
+  if (game === 'equation') {
+    const answer = randomInt(2, difficulty === 'hard' ? 25 : 12, random);
+    const factor = randomInt(2, difficulty === 'easy' ? 5 : 12, random);
+    const offset = randomInt(1, difficulty === 'hard' ? 30 : 15, random);
+    const total = answer * factor + offset;
+    return { prompt: `${factor}x + ${offset} = ${total}`, answer: String(answer), context: 'What value is hiding behind x?' };
+  }
+
+  if (game === 'binary') {
+    const value = randomInt(3, difficulty === 'easy' ? 15 : difficulty === 'medium' ? 63 : 255, random);
+    const reverse = difficulty !== 'easy' && random() > 0.5;
+    return reverse
+      ? { prompt: value.toString(2), answer: String(value), context: 'Convert this binary number to decimal.' }
+      : { prompt: String(value), answer: value.toString(2), context: 'Convert this decimal number to binary.' };
   }
 
   const start = randomInt(1, 8, random);

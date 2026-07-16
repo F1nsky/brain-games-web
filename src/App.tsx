@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createChallenge, euclidSteps, gameMeta, sieve, type Challenge, type Difficulty, type GameId } from './games';
+import ChessGame from './ChessGame';
+import CheckersGame from './CheckersGame';
+import IqTest from './IqTest';
 
-type Screen = 'home' | 'play' | 'result' | 'lab';
+type Screen = 'home' | 'play' | 'result' | 'lab' | 'chess' | 'checkers' | 'iq';
 interface Stats { played: number; bestScore: number; streak: number; xp: number; }
 
 const gameIds = Object.keys(gameMeta) as GameId[];
@@ -20,14 +23,14 @@ const Icon = ({ name }: { name: 'bolt' | 'chart' | 'sound' | 'arrow' | 'heart' |
   return <svg aria-hidden="true" viewBox="0 0 24 24">{paths[name]}</svg>;
 };
 
-function Home({ stats, start, openLab }: { stats: Stats; start: (id: GameId) => void; openLab: () => void }) {
+function Home({ stats, start, openLab, openMode }: { stats: Stats; start: (id: GameId) => void; openLab: () => void; openMode: (mode: 'chess' | 'checkers' | 'iq') => void }) {
   const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   return <>
     <header className="hero wrap">
       <div className="hero-copy">
         <div className="kicker"><span /> Train a little. Think a lot.</div>
         <h1>Small games.<br /><em>Sharp mind.</em></h1>
-        <p>Six quick challenges for number sense, focus, and logic. No account. No pressure. Just one more round.</p>
+        <p>Quick challenges, classic strategy, and deep reasoning tests. No account. No pressure. Just one more move.</p>
         <button className="primary" onClick={() => start('pattern')}>Start a quick mix <Icon name="arrow" /></button>
       </div>
       <button className="daily" onClick={() => start('progression')}>
@@ -51,6 +54,15 @@ function Home({ stats, start, openLab }: { stats: Stats; start: (id: GameId) => 
             <span className="card-number">0{index + 1}</span><span className="game-symbol">{meta.symbol}</span><span className="card-copy"><strong>{meta.name}</strong><small>{meta.short}</small></span><span className="circle-arrow">↗</span>
           </button>;
         })}
+      </div>
+    </section>
+
+    <section className="strategy-room wrap" id="strategy">
+      <div className="section-head"><div><span>02 / STRATEGY ROOM</span><h2>Play the long game</h2></div><p>Complete rule sets.<br />Computer or local multiplayer.</p></div>
+      <div className="strategy-grid">
+        <button className="strategy-card chess-card" onClick={() => openMode('chess')}><span className="strategy-tag">CLASSIC · 8×8</span><strong>Chess</strong><p>Plan, calculate, sacrifice. Full legal chess against a tactical computer.</p><span className="strategy-piece">♞</span><span className="strategy-link">Start a match ↗</span></button>
+        <button className="strategy-card checkers-card" onClick={() => openMode('checkers')}><span className="strategy-tag">TACTICS · 8×8</span><strong>Checkers</strong><p>Chain captures, create kings, and control every diagonal.</p><span className="strategy-piece checker-art">●</span><span className="strategy-link">Start a match ↗</span></button>
+        <button className="strategy-card iq-card" onClick={() => openMode('iq')}><span className="strategy-tag">12 QUESTIONS</span><strong>Reasoning Test</strong><p>Patterns, logic, spatial thinking, and mathematical intuition.</p><span className="strategy-piece iq-art">IQ</span><span className="strategy-link">Take the test ↗</span></button>
       </div>
     </section>
 
@@ -127,10 +139,13 @@ function App() {
   };
 
   return <main>
-    {screen === 'home' && <><nav className="nav wrap"><a className="logo" href="#top"><span>B</span> Brain Games</a><div><a href="#games">Games</a><button onClick={() => setScreen('lab')}>Visual lab</button><a href="https://github.com/F1nsky/brain-games-web">GitHub ↗</a></div><span className="nav-xp"><Icon name="bolt" /> {stats.xp} XP</span></nav><Home stats={stats} start={start} openLab={() => setScreen('lab')} /><footer className="wrap"><span>Brain Games</span><p>Built by Vasiliy Winter · QA × Frontend</p><a href="#top">Back to top ↑</a></footer></>}
+    {screen === 'home' && <><nav className="nav wrap"><a className="logo" href="#top"><span>B</span> Brain Games</a><div><a href="#games">Quick games</a><a href="#strategy">Strategy</a><button onClick={() => setScreen('lab')}>Visual lab</button><a href="https://github.com/F1nsky/brain-games-web">GitHub ↗</a></div><span className="nav-xp"><Icon name="bolt" /> {stats.xp} XP</span></nav><Home stats={stats} start={start} openLab={() => setScreen('lab')} openMode={(mode) => { setScreen(mode); window.scrollTo(0, 0); }} /><footer className="wrap"><span>Brain Games</span><p>Built by Vasiliy Winter · QA × Frontend</p><a href="#top">Back to top ↑</a></footer></>}
     {screen === 'play' && <Play game={game} difficulty={difficulty} setDifficulty={(value) => { setDifficulty(value); setChallenge(createChallenge(game, value)); }} challenge={challenge} question={question} score={score} lives={lives} time={time} feedback={feedback} submit={submit} quit={() => setScreen('home')} />}
     {screen === 'result' && <Result score={score} correct={correct} best={score >= stats.bestScore} replay={() => start(game)} home={() => setScreen('home')} />}
     {screen === 'lab' && <Lab close={() => setScreen('home')} />}
+    {screen === 'chess' && <ChessGame onExit={() => setScreen('home')} />}
+    {screen === 'checkers' && <CheckersGame onExit={() => setScreen('home')} />}
+    {screen === 'iq' && <IqTest onExit={() => setScreen('home')} />}
   </main>;
 }
 
