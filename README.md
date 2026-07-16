@@ -1,6 +1,6 @@
 # Brain Games Web
 
-A playful browser evolution of the original command-line Brain Games project. Six focused number games meet a visual algorithm laboratory, adaptive difficulty, persistent progress, and a polished responsive interface.
+A playful browser evolution of the original command-line Brain Games project. Quick number challenges meet classic strategy games, a reasoning assessment, interactive algorithm visualizations, persistent progress, and a polished responsive interface.
 
 ## Games
 
@@ -10,8 +10,16 @@ A playful browser evolution of the original command-line Brain Games project. Si
 - Missing Link (arithmetic progression)
 - Prime Time
 - Pattern Lab
+- Find X
+- Binary Rush
 
 Every session includes five challenges, a timer, lives, scoring, streaks, and three difficulty levels. Progress is stored locally in the browser.
+
+## Strategy room
+
+- Full-rule chess against a tactical computer or a second local player
+- Checkers with mandatory captures, chain jumps, kings, bot, and local multiplayer
+- A 12-question recreational reasoning assessment across patterns, logic, spatial thinking, and math
 
 ## Visual laboratory
 
